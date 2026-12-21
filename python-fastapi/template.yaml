@@ -60,12 +60,6 @@ spec:
           ui:options:
             allowedHosts:
               - github.com
-            requestUserCredentials:
-              secrets:
-                - key: GITHUB_TOKEN
-              additionalScopes:
-                github:
-                  - repo
           ui:help: The new repository is created here. Public, because the platform's builder clones without credentials.
 
   steps:
