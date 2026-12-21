@@ -22,13 +22,14 @@ metadata:
     - python
     - fastapi
     - starter
-  # Every openchoreo:* action runs as the signed-in user and throws "User authentication token
-  # not available" unless the form injects that user's token. The last step needs it.
-  EXPERIMENTAL_formDecorators:
-    - id: openchoreo:inject-user-token
 spec:
   owner: user:admin1
   type: service
+  # Every openchoreo:* action runs as the signed-in user and throws "User authentication token
+  # not available" unless the form injects that user's token. The last step needs it. This is a
+  # field of spec (TemplateEntityV1beta3), not metadata: under metadata the form never applies it.
+  EXPERIMENTAL_formDecorators:
+    - id: openchoreo:inject-user-token
 
   parameters:
     - title: The service
