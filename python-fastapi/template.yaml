@@ -78,7 +78,7 @@ spec:
           description: ${{ parameters.description }}
           owner: ${{ parameters.owner }}
           projectName: demo
-          componentType: deployment/webapp-traefik
+          componentType: webapp-traefik
           repoUrl: ${{ parameters.repoUrl }}
         copyWithoutRender:
           - .github/workflows/*
@@ -95,14 +95,6 @@ spec:
         gitAuthorEmail: openchoreo@users.noreply.github.com
         description: ${{ parameters.description }}
 
-    - id: register
-      name: Add to the catalog
-      action: catalog:register
-      input:
-        repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
-        catalogInfoPath: /catalog-info.yaml
-        optional: true
-
     - id: create
       name: Create the Component
       action: openchoreo:component:create
@@ -112,7 +104,7 @@ spec:
         componentName: ${{ parameters.name }}
         displayName: ${{ parameters.name }}
         description: ${{ parameters.description }}
-        componentType: deployment/webapp-traefik
+        componentType: webapp-traefik
         component_type_kind: ClusterComponentType
         component_type_workload_type: deployment
         deploymentSource: build-from-source
