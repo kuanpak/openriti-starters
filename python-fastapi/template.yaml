@@ -6,12 +6,12 @@
 #   2. publish - creates a NEW GitHub repository under the chosen owner and pushes the
 #                starter to it as the first commit
 #   3. register- adds that repository to the platform's catalog
-#   4. create  - makes the platform Component that builds from the new repository and
-#                deploys it to development
-#
-# Registering this template: Backstage's `/catalog-import` page (it adds one location and
-# leaves the portal's 14 bundled ones alone). It is NOT added through the chart's
-# backstage.appConfig: that would replace the catalog's whole `locations` array.
+# Registering this template: /catalog-import, its URL. The catalog allows only Component, API and
+# Location from a location added at runtime, so Template must be allowed first:
+#   backstage.appConfig.catalog.rules: [{allow: [Component, API, Location, Template]}]
+# (a new key, not the locations array, so the portal's 14 bundled locations stay).
+# After the template changes, register the URL again: that makes the catalog re-read it now
+# (its own refresh interval is long, and the portal has no Locations page to refresh by hand).
 apiVersion: scaffolder.backstage.io/v1beta3
 kind: Template
 metadata:
@@ -21,6 +21,10 @@ metadata:
   tags:
     - python
     - fastapi
+  # Every openchoreo:* action runs as the signed-in user and throws "User authentication token
+  # not available" unless the form injects that user's token. The last step needs it.
+  EXPERIMENTAL_formDecorators:
+    - id: openchoreo:inject-user-token
     - starter
 spec:
   owner: user:admin1
