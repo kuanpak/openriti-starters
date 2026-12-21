@@ -1,0 +1,135 @@
+# A Component from the Python (FastAPI) starter, in one run.
+#
+# What this does, in order (the shape is Backstage's own four-step example):
+#   1. fetch   - takes the starter (a copy of the platform's Python sample) and writes the
+#                chosen name into it
+#   2. publish - creates a NEW GitHub repository under the chosen owner and pushes the
+#                starter to it as the first commit
+#   3. register- adds that repository to the platform's catalog
+#   4. create  - makes the platform Component that builds from the new repository and
+#                deploys it to development
+#
+# Registering this template: Backstage's `/catalog-import` page (it adds one location and
+# leaves the portal's 14 bundled ones alone). It is NOT added through the chart's
+# backstage.appConfig: that would replace the catalog's whole `locations` array.
+apiVersion: scaffolder.backstage.io/v1beta3
+kind: Template
+metadata:
+  name: python-fastapi-from-starter
+  title: Python (FastAPI) service from the starter
+  description: Creates a new GitHub repository from the Python starter, and the Component that builds and deploys it
+  tags:
+    - python
+    - fastapi
+    - starter
+spec:
+  owner: user:admin1
+  type: service
+
+  parameters:
+    - title: The service
+      required:
+        - name
+        - description
+      properties:
+        name:
+          title: Name
+          type: string
+          description: The Component's name, and the new repository's name. Lowercase letters, numbers and hyphens.
+          pattern: '^[a-z][a-z0-9-]{1,40}$'
+          ui:autofocus: true
+          ui:help: Used for the Component, the repository and the service's address.
+        description:
+          title: What it does
+          type: string
+          description: One line, shown in the catalog and in the repository's README.
+        owner:
+          title: Owner
+          type: string
+          description: Who owns the service, in the catalog.
+          default: user:admin1
+          ui:field: OwnerPicker
+    - title: Where the repository is created
+      required:
+        - repoUrl
+      properties:
+        repoUrl:
+          title: Repository location
+          type: string
+          ui:field: RepoUrlPicker
+          ui:options:
+            allowedHosts:
+              - github.com
+            requestUserCredentials:
+              secrets:
+                - key: GITHUB_TOKEN
+              additionalScopes:
+                github:
+                  - repo
+          ui:help: The new repository is created here. Public, because the platform's builder clones without credentials.
+
+  steps:
+    - id: fetch
+      name: Take the starter
+      action: fetch:template
+      input:
+        url: ./skeleton
+        values:
+          name: ${{ parameters.name }}
+          description: ${{ parameters.description }}
+          owner: ${{ parameters.owner }}
+          projectName: demo
+          componentType: deployment/webapp-traefik
+          repoUrl: ${{ parameters.repoUrl }}
+        copyWithoutRender:
+          - .github/workflows/*
+
+    - id: publish
+      name: Create the repository
+      action: publish:github
+      input:
+        repoUrl: ${{ parameters.repoUrl }}
+        repoVisibility: public
+        defaultBranch: main
+        gitCommitMessage: 'Create ${{ parameters.name }} from the Python (FastAPI) starter'
+        gitAuthorName: OpenChoreo Portal
+        gitAuthorEmail: openchoreo@users.noreply.github.com
+        description: ${{ parameters.description }}
+
+    - id: register
+      name: Add to the catalog
+      action: catalog:register
+      input:
+        repoContentsUrl: ${{ steps.publish.output.repoContentsUrl }}
+        catalogInfoPath: /catalog-info.yaml
+        optional: true
+
+    - id: create
+      name: Create the Component
+      action: openchoreo:component:create
+      input:
+        namespaceName: default
+        projectName: demo
+        componentName: ${{ parameters.name }}
+        displayName: ${{ parameters.name }}
+        description: ${{ parameters.description }}
+        componentType: deployment/webapp-traefik
+        component_type_kind: ClusterComponentType
+        component_type_workload_type: deployment
+        deploymentSource: build-from-source
+        autoDeploy: true
+        repo_url: ${{ steps.publish.output.remoteUrl }}
+        branch: main
+        component_path: /
+        workflow:
+          kind: ClusterWorkflow
+          name: dockerfile-builder
+        workloadDetails: {}
+
+  output:
+    links:
+      - title: The repository
+        url: ${{ steps.publish.output.remoteUrl }}
+      - title: The Component
+        icon: catalog
+        url: https://orb.k8s.pakhome.duckdns.org/catalog/${{ steps.create.output.namespaceName }}/${{ steps.create.output.projectName }}/component/${{ steps.create.output.componentName }}
