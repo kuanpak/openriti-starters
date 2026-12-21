@@ -65,6 +65,11 @@ spec:
           ui:options:
             allowedHosts:
               - github.com
+            # The repository picker asks the signed-in session for its token and stores it
+            # under this key. The platform's actions read the user's token from exactly this
+            # key, so naming it here is what lets the last step act as the signed-in user.
+            requestUserCredentials:
+              secretsKey: OPENCHOREO_USER_TOKEN
           ui:help: The new repository is created here. Public, because the platform's builder clones without credentials.
 
   steps:
