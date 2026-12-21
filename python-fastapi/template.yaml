@@ -21,11 +21,11 @@ metadata:
   tags:
     - python
     - fastapi
+    - starter
   # Every openchoreo:* action runs as the signed-in user and throws "User authentication token
   # not available" unless the form injects that user's token. The last step needs it.
   EXPERIMENTAL_formDecorators:
     - id: openchoreo:inject-user-token
-    - starter
 spec:
   owner: user:admin1
   type: service
