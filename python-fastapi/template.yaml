@@ -132,4 +132,4 @@ spec:
         url: ${{ steps.publish.output.remoteUrl }}
       - title: The Component
         icon: catalog
-        url: https://orb.k8s.pakhome.duckdns.org/catalog/${{ steps.create.output.namespaceName }}/${{ steps.create.output.projectName }}/component/${{ steps.create.output.componentName }}
+        url: /catalog/${{ steps.create.output.namespaceName }}/${{ steps.create.output.projectName }}/component/${{ steps.create.output.componentName }}
